@@ -1,51 +1,64 @@
+# Version updates run monthly in grouped minor/patch PRs; majors come as their own PRs. Security updates are a separate repo setting and are not limited by this schedule.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      interval: monthly
+      time: '06:00'
+      timezone: Europe/London
     versioning-strategy: increase
+    commit-message:
+      prefix: chore(deps)
     labels:
       - dependencies
+    cooldown:
+      default-days: 3
+    ignore:
+      # Node.js majors are a deliberate change, not a routine PR (ideaSquared standard: 24 LTS).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    # The first matching group wins, so the package families that must move together come first.
     groups:
-      typescript-stack:
-        patterns:
-          - typescript
-          - "@types/*"
-          - tsx
-          - tsup
       vitest:
-        patterns:
-          - vitest
-          - "@vitest/*"
-      vanilla-extract:
-        patterns:
-          - "@vanilla-extract/*"
+        patterns: ['vitest', '@vitest/*']
+      # OTel SDK packages share a major-version cycle. Single-package bumps fail typecheck because
+      # Resource + SemanticResourceAttributes change shape between 1.x and 2.x.
       opentelemetry:
-        # OTel SDK packages share a major-version cycle and must move
-        # together. Single-package bumps fail typecheck because Resource +
-        # SemanticResourceAttributes change shape between 1.x and 2.x.
-        patterns:
-          - "@opentelemetry/*"
-      fastify:
-        patterns:
-          - fastify
-          - "@fastify/*"
+        patterns: ['@opentelemetry/*']
+      npm-minor-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      time: '06:00'
+      timezone: Europe/London
+    commit-message:
+      prefix: chore(deps)
     labels:
       - dependencies
       - ci
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: pip
     directory: /services/triage
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      time: '06:00'
+      timezone: Europe/London
+    commit-message:
+      prefix: chore(deps)
     labels:
       - dependencies
       - triage
+    cooldown:
+      default-days: 3
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
